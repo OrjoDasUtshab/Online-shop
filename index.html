@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShopZ - Bangladesh's Largest E-Commerce Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.0.0/index.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#E63946',
+        primaryDark: '#C1121F',
+        secondary: '#1D3557',
+        accent: '#F4A261',
+        success: '#2DC653',
+        warning: '#FFC300',
+      },
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        heading: ['Poppins', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+* { font-family: 'Inter', sans-serif; }
+h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Poppins', sans-serif; }
+body { background: #F5F5F5; margin: 0; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes bounceIn { 0% { transform: scale(0); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.animate-fade { animation: fadeIn 0.4s ease-out; }
+.animate-slide { animation: slideIn 0.3s ease-out; }
+.animate-bounceIn { animation: bounceIn 0.4s ease-out; }
+.btn-primary { background: #E63946; transition: all 0.2s; }
+.btn-primary:hover { background: #C1121F; transform: translateY(-1px); }
+.btn-secondary { background: #1D3557; }
+.btn-secondary:hover { background: #0f2035; }
+.scroll-container::-webkit-scrollbar { height: 6px; }
+.scroll-container::-webkit-scrollbar-thumb { background: #E63946; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useContext, createContext, useMemo } = React;
+
+// ============ DATA ============
+const CATEGORIES = [
+  { id: 'smartphones', name: 'Smartphones', icon: '📱', color: 'bg-blue-100' },
+  { id: 'laptops', name: 'Laptops', icon: '💻', color: 'bg-purple-100' },
+  { id: 'audio', name: 'Audio', icon: '🎧', color: 'bg-pink-100' },
+  { id: 'cameras', name: 'Cameras', icon: '📷', color: 'bg-yellow-100' },
+  { id: 'tv', name: 'TV & Home', icon: '📺', color: 'bg-indigo-100' },
+  { id: 'appliances', name: 'Appliances', icon: '🏠', color: 'bg-green-100' },
+  { id: 'gaming', name: 'Gaming', icon: '🎮', color: 'bg-red-100' },
+  { id: 'accessories', name: 'Accessories', icon: '🔌', color: 'bg-orange-100' },
+  { id: 'watches', name: 'Watches', icon: '⌚', color: 'bg-teal-100' },
+  { id: 'sports', name: 'Sports', icon: '⚽', color: 'bg-cyan-100' },
+];
+
+const BRANDS = [
+  { id: 'samsung', name: 'Samsung', color: '#1428A0' },
+  { id: 'apple', name: 'Apple', color: '#000000' },
+  { id: 'xiaomi', name: 'Xiaomi', color: '#FF6900' },
+  { id: 'sony', name: 'Sony', color: '#000000' },
+  { id: 'jbl', name: 'JBL', color: '#FF6600' },
+  { id: 'casio', name: 'Casio', color: '#1D3557' },
+  { id: 'hp', name: 'HP', color: '#0096D6' },
+  { id: 'asus', name: 'Asus', color: '#000000' },
+];
+
+const PRODUCTS = [
+  { id: 1, name: 'Samsung Galaxy A54 5G', price: 38500, comparePrice: 42000, category: 'smartphones', brand: 'samsung', stock: 45, rating: 4.5, reviewCount: 128, soldCount: 892, isNew: true, isFeatured: true },
+  { id: 2, name: 'Apple iPhone 15 128GB', price: 125000, comparePrice: 130000, category: 'smartphones', brand: 'apple', stock: 12, rating: 4.8, reviewCount: 89, soldCount: 456, isFeatured: true },
+  { id: 3, name: 'Xiaomi Redmi Note 13 Pro', price: 28000, comparePrice: 31000, category: 'smartphones', brand: 'xiaomi', stock: 67, rating: 4.3, reviewCount: 203, soldCount: 1523, isHot: true },
+  { id: 4, name: 'HP Pavilion 15 Laptop', price: 65000, comparePrice: 70000, category: 'laptops', brand: 'hp', stock: 8, rating: 4.4, reviewCount: 54, soldCount: 234 },
+  { id: 5, name: 'ASUS VivoBook 15', price: 58000, comparePrice: 62000, category: 'laptops', brand: 'asus', stock: 15, rating: 4.2, reviewCount: 41, soldCount: 198 },
+  { id: 6, name: 'JBL Tune 760NC Headphone', price: 8500, comparePrice: 10000, category: 'audio', brand: 'jbl', stock: 100, rating: 4.6, reviewCount: 312, soldCount: 1876, isFeatured: true, isHot: true },
+  { id: 7, name: 'Sony WH-1000XM5', price: 32000, comparePrice: 38000, category: 'audio', brand: 'sony', stock: 20, rating: 4.9, reviewCount: 176, soldCount: 623 },
+  { id: 8, name: 'Samsung 55" 4K Smart TV', price: 68000, comparePrice: 75000, category: 'tv', brand: 'samsung', stock: 6, rating: 4.5, reviewCount: 92, soldCount: 145 },
+  { id: 9, name: 'Casio G-Shock DW-5600', price: 12500, comparePrice: 14000, category: 'watches', brand: 'casio', stock: 35, rating: 4.7, reviewCount: 445, soldCount: 2134, isFeatured: true },
+  { id: 10, name: 'Casio Edifice EFR-570', price: 22000, comparePrice: 25000, category: 'watches', brand: 'casio', stock: 18, rating: 4.6, reviewCount: 210, soldCount: 567 },
+  { id: 11, name: 'Sony Alpha A6400 Camera', price: 95000, comparePrice: 105000, category: 'cameras', brand: 'sony', stock: 5, rating: 4.8, reviewCount: 67, soldCount: 89 },
+  { id: 12, name: 'Xiaomi Smart Air Purifier 4', price: 18000, comparePrice: 21000, category: 'appliances', brand: 'xiaomi', stock: 22, rating: 4.4, reviewCount: 88, soldCount: 345 },
+  { id: 13, name: 'Samsung 1.5 Ton Split AC', price: 58000, comparePrice: 63000, category: 'appliances', brand: 'samsung', stock: 9, rating: 4.3, reviewCount: 55, soldCount: 178 },
+  { id: 14, name: 'PS5 DualSense Controller', price: 7500, comparePrice: 8500, category: 'gaming', brand: 'sony', stock: 40, rating: 4.7, reviewCount: 388, soldCount: 1234 },
+  { id: 15, name: 'Apple AirPods Pro 2nd Gen', price: 28000, comparePrice: 32000, category: 'audio', brand: 'apple', stock: 25, rating: 4.8, reviewCount: 267, soldCount: 892, isNew: true },
+  { id: 16, name: 'USB-C 65W Fast Charger', price: 950, comparePrice: 1200, category: 'accessories', brand: 'samsung', stock: 500, rating: 4.2, reviewCount: 623, soldCount: 4523 },
+  { id: 17, name: 'Tempered Glass Screen Protector', price: 250, comparePrice: 400, category: 'accessories', brand: 'samsung', stock: 1000, rating: 4.1, reviewCount: 1200, soldCount: 8923 },
+  { id: 18, name: 'JBL Charge 5 Bluetooth Speaker', price: 15000, comparePrice: 17500, category: 'audio', brand: 'jbl', stock: 55, rating: 4.7, reviewCount: 490, soldCount: 1567, isHot: true },
+  { id: 19, name: 'HP DeskJet 2700 Printer', price: 8200, comparePrice: 9500, category: 'laptops', brand: 'hp', stock: 30, rating: 4.1, reviewCount: 72, soldCount: 234 },
+  { id: 20, name: 'Xiaomi Mi Band 8', price: 3500, comparePrice: 4200, category: 'watches', brand: 'xiaomi', stock: 150, rating: 4.5, reviewCount: 982, soldCount: 3456, isNew: true, isFeatured: true },
+];
+
+const CAT_ICONS = { smartphones: '📱', audio: '🎧', laptops: '💻', tv: '📺', watches: '⌚', cameras: '📷', appliances: '🏠', gaming: '🎮', accessories: '🔌', sports: '⚽' };
+
+// ============ CONTEXT ============
+const AppContext = createContext();
+
+const AppProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [user, setUser] = useState(null);
+  const [showCart, setShowCart] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+  const [showProduct, setShowProduct] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState('home');
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg, type='success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  const addToCart = (product, qty = 1) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === product.id);
+      if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + qty } : i);
+      return [...prev, { ...product, qty }];
+    });
+    showToast(`${product.name} added to cart!`);
+    setShowCart(true);
+  };
+
+  const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+  const updateCartQty = (id, qty) => {
+    if (qty <= 0) return removeFromCart(id);
+    setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
+  };
+
+  const toggleWishlist = (product) => {
+    setWishlist(prev => {
+      const exists = prev.find(i => i.id === product.id);
+      if (exists) { showToast('Removed from wishlist'); return prev.filter(i => i.id !== product.id); }
+      showToast('Added to wishlist!');
+      return [...prev, product];
+    });
+  };
+
+  const isInWishlist = (id) => wishlist.some(i => i.id === id);
+
+  const login = (email, password) => {
+    const demoUsers = {
+      'admin@shopz.com': { name: 'Admin User', email, role: 'admin' },
+      'merchant@shopz.com': { name: 'Merchant User', email, role: 'merchant' },
+      'user@shopz.com': { name: 'Customer User', email, role: 'customer' },
+      'superadmin@shopz.com': { name: 'Super Admin', email, role: 'super_admin' },
+    };
+    if (demoUsers[email]) { setUser(demoUsers[email]); setShowLogin(false); showToast(`Welcome back, ${demoUsers[email].name}!`); return true; }
+    if (email && password.length >= 6) { setUser({ name: email.split('@')[0], email, role: 'customer' }); setShowLogin(false); showToast('Login successful!'); return true; }
+    showToast('Invalid credentials', 'error');
+    return false;
+  };
+
+  const register = (data) => {
+    setUser({ name: data.name, email: data.email, role: 'customer' });
+    setShowRegister(false);
+    showToast(`Welcome to ShopZ, ${data.name}!`);
+  };
+
+  const logout = () => { setUser(null); showToast('Logged out'); };
+
+  const cartTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
+
+  return (
+    <AppContext.Provider value={{
+      cart, addToCart, removeFromCart, updateCartQty, cartTotal, cartCount,
+      wishlist, toggleWishlist, isInWishlist,
+      user, login, register, logout,
+      showCart, setShowCart, showLogin, setShowLogin, showRegister, setShowRegister,
+      showProduct, setShowProduct, page, setPage, selectedCategory, setSelectedCategory,
+      searchQuery, setSearchQuery, showToast
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+// ============ UTILS ============
+const formatPrice = (price) => `৳${price.toLocaleString('en-BD')}`;
+const calcDiscount = (price, compare) => Math.round(((compare - price) / compare) * 100);
+
+const Logo = ({ size = 40 }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+    <rect width="40" height="40" rx="8" fill="#E63946"/>
+    <text x="50%" y="55%" textAnchor="middle" dominantBaseline="middle" fill="white" fontFamily="Poppins" fontWeight="bold" fontSize="22">SZ</text>
+  </svg>
+);
+
+const RatingStars = ({ rating, size = 'sm' }) => {
+  const s = size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
+  return (
+    <div className="flex items-center gap-0.5">
+      {[1,2,3,4,5].map(i => (
+        <svg key={i} className={`${s} ${i <= Math.round(rating) ? 'text-warning' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.937a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.937c.3.922-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.176 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.937a1 1 0 00-.364-1.118L2.065 9.364c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.937z"/>
+        </svg>
+      ))}
+    </div>
+  );
+};
+
+// ============ HEADER ============
+const TopBar = () => (
+  <div className="bg-secondary text-white text-xs py-2">
+    <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
+      <div className="flex items-center gap-4">
+        <span className="flex items-center gap-1">🚚 Free shipping on ৳1000+</span>
+        <span className="hidden md:flex">📞 16XXX</span>
+      </div>
+      <div className="flex items-center gap-4">
+        <a href="#" className="hover:text-warning">Track Order</a>
+        <a href="#" className="hover:text-warning hidden md:inline">Sell on ShopZ</a>
+      </div>
+    </div>
+  </div>
+);
+
+const Header = () => {
+  const { cartCount, wishlist, setShowCart, setShowLogin, setShowRegister, user, logout, searchQuery, setSearchQuery, page, setPage } = useContext(AppContext);
+  const [showResults, setShowResults] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const filtered = useMemo(() => {
+    if (!searchQuery) return [];
+    return PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5);
+  }, [searchQuery]);
+
+  return (
+    <header className="bg-white shadow-sm sticky top-0 z-40">
+      <div className="max-w-7xl mx-auto px-4 py-3">
+        <div className="flex items-center gap-4">
+          <button onClick={() => setPage('home')} className="flex items-center gap-2 flex-shrink-0">
+            <Logo />
+            <span className="font-heading font-bold text-2xl text-primary hidden sm:block">Shop<span className="text-secondary">Z</span></span>
+          </button>
+
+          <div className="flex-1 max-w-2xl relative">
+            <div className="relative">
+              <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setShowResults(true); }}
+                onFocus={() => setShowResults(true)} onBlur={() => setTimeout(() => setShowResults(false), 200)}
+                placeholder="Search products, brands..."
+                className="w-full border-2 border-gray-200 rounded-full py-2.5 px-5 pl-12 focus:border-primary focus:outline-none transition text-sm" />
+              <svg className="w-5 h-5 absolute left-4 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <button className="btn-primary text-white rounded-full px-6 py-2.5 absolute right-1 top-1 text-sm font-medium hidden sm:block">Search</button>
+            </div>
+            {showResults && filtered.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-xl border z-50 overflow-hidden animate-fade">
+                {filtered.map(p => (
+                  <div key={p.id} onClick={() => { setPage('products'); setSearchQuery(''); }} className="flex items-center gap-3 p-3 hover:bg-gray-50 cursor-pointer border-b">
+                    <div className="w-12 h-12 rounded bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-2xl">{CAT_ICONS[p.category]}</div>
+                    <div className="flex-1">
+                      <div className="text-sm font-medium">{p.name}</div>
+                      <div className="text-xs text-primary font-bold">{formatPrice(p.price)}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button onClick={() => setPage('wishlist')} className="relative p-2 hover:bg-gray-100 rounded-full">
+              <span className="text-xl">❤️</span>
+              {wishlist.length > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-bounceIn">{wishlist.length}</span>}
+            </button>
+            <button onClick={() => setShowCart(true)} className="relative p-2 hover:bg-gray-100 rounded-full">
+              <span className="text-xl">🛒</span>
+              {cartCount > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-bounceIn">{cartCount}</span>}
+            </button>
+            {user ? (
+              <div className="relative">
+                <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="flex items-center gap-2 p-1">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primaryDark text-white flex items-center justify-center font-bold">{user.name[0].toUpperCase()}</div>
+                </button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border z-50 animate-fade" onMouseLeave={() => setUserMenuOpen(false)}>
+                    <div className="p-4 border-b">
+                      <div className="font-bold">{user.name}</div>
+                      <div className="text-xs text-gray-500">{user.email}</div>
+                      <div className="text-xs text-primary mt-1 capitalize bg-primary/10 inline-block px-2 py-0.5 rounded">{user.role.replace('_',' ')}</div>
+                    </div>
+                    <div className="py-2">
+                      {['Profile', 'My Orders', 'Wishlist'].map(item => (
+                        <button key={item} onClick={() => { setPage(item.toLowerCase().replace(' ', '')); setUserMenuOpen(false); }} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm">{item}</button>
+                      ))}
+                      {(user.role === 'admin' || user.role === 'super_admin') && (
+                        <button onClick={() => { setPage('admin'); setUserMenuOpen(false); }} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm text-primary">👑 Admin Panel</button>
+                      )}
+                      {user.role === 'merchant' && (
+                        <button onClick={() => { setPage('merchant'); setUserMenuOpen(false); }} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm text-primary">🏪 Merchant Panel</button>
+                      )}
+                      <hr className="my-1"/>
+                      <button onClick={logout} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm text-primary">Logout</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="hidden md:flex items-center gap-2">
+                <button onClick={() => setShowLogin(true)} className="text-sm font-medium text-secondary hover:text-primary px-3 py-2">Login</button>
+                <button onClick={() => setShowRegister(true)} className="btn-primary text-white px-4 py-2 rounded-full text-sm font-medium">Sign Up</button>
+              </div>
+            )}
+            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2">
+              <span className="text-2xl">☰</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav className="border-t bg-white hidden md:block">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center gap-6 py-2.5 text-sm">
+            <button onClick={() => setPage('products')} className="text-secondary font-medium flex items-center gap-1 hover:text-primary">
+              <span>☰</span> All Categories
+            </button>
+            <button onClick={() => setPage('deals')} className="text-primary font-semibold flex items-center gap-1">⚡ Flash Deals</button>
+            <button onClick={() => setPage('products')} className="text-secondary hover:text-primary">New Arrivals</button>
+            <button onClick={() => setPage('products')} className="text-secondary hover:text-primary">Best Sellers</button>
+            <button onClick={() => setPage('products')} className="text-secondary hover:text-primary">Brands</button>
+            <a href="#" className="text-secondary hover:text-primary">Sell on ShopZ</a>
+          </div>
+        </div>
+      </nav>
+
+      {menuOpen && (
+        <div className="md:hidden border-t bg-white animate-fade">
+          <div className="p-4 space-y-2">
+            {!user && (
+              <div className="flex gap-2 pb-2 border-b">
+                <button onClick={() => { setShowLogin(true); setMenuOpen(false); }} className="flex-1 border-2 border-secondary text-secondary py-2 rounded-lg text-sm font-medium">Login</button>
+                <button onClick={() => { setShowRegister(true); setMenuOpen(false); }} className="flex-1 btn-primary text-white py-2 rounded-lg text-sm font-medium">Sign Up</button>
+              </div>
+            )}
+            <button onClick={() => { setPage('products'); setMenuOpen(false); }} className="w-full text-left py-2">📦 All Products</button>
+            <button onClick={() => { setPage('deals'); setMenuOpen(false); }} className="w-full text-left py-2 text-primary font-semibold">⚡ Flash Deals</button>
+            <button onClick={() => { setPage('wishlist'); setMenuOpen(false); }} className="w-full text-left py-2">❤️ Wishlist</button>
+            <button onClick={() => { setPage('cart'); setMenuOpen(false); }} className="w-full text-left py-2">🛒 Cart ({cartCount})</button>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
+
+// ============ HOME SECTIONS ============
+const HeroSlider = () => {
+  const { setPage } = useContext(AppContext);
+  const [current, setCurrent] = useState(0);
+  const banners = [
+    { title: 'MEGA SALE', subtitle: 'Up to 50% OFF', desc: 'Electronics & Gadgets', bg: 'from-primary via-primaryDark to-secondary' },
+    { title: 'SMARTPHONE FEST', subtitle: 'Best Prices in BD', desc: 'Samsung • Apple • Xiaomi', bg: 'from-blue-900 via-secondary to-primary' },
+    { title: 'FLASH DEALS 24H', subtitle: 'Audio & Gaming', desc: 'Premium Sound & Gear', bg: 'from-purple-900 via-primary to-primaryDark' },
+  ];
+  useEffect(() => { const t = setInterval(() => setCurrent((current + 1) % banners.length), 5000); return () => clearInterval(t); }, [current]);
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 relative rounded-2xl overflow-hidden h-64 md:h-80">
+          {banners.map((b, i) => (
+            <div key={i} className={`absolute inset-0 bg-gradient-to-br ${b.bg} transition-opacity duration-700 ${i === current ? 'opacity-100' : 'opacity-0'}`}>
+              <div className="absolute inset-0 flex items-center">
+                <div className="text-white p-6 md:p-12 max-w-md">
+                  <div className="text-warning font-bold text-sm mb-2 tracking-wider">{b.subtitle}</div>
+                  <h1 className="font-heading font-bold text-3xl md:text-5xl mb-3">{b.title}</h1>
+                  <p className="text-sm md:text-base mb-6 opacity-90">{b.desc}</p>
+                  <button onClick={() => setPage('deals')} className="bg-white text-primary px-6 py-3 rounded-full font-semibold hover:bg-warning hover:text-white transition">Shop Now →</button>
+                </div>
+              </div>
+              <div className="absolute right-6 bottom-6 text-[120px] md:text-[180px] opacity-20">🛍️</div>
+            </div>
+          ))}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {banners.map((_, i) => (
+              <button key={i} onClick={() => setCurrent(i)} className={`h-2 rounded-full transition-all ${i === current ? 'bg-white w-8' : 'bg-white/50 w-2'}`}></button>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden lg:flex flex-col gap-4">
+          <div className="flex-1 rounded-2xl bg-gradient-to-br from-accent to-orange-600 p-6 text-white flex items-center justify-between cursor-pointer hover:shadow-xl transition">
+            <div>
+              <div className="text-xs font-medium opacity-80">FLASH SALE</div>
+              <h3 className="font-heading font-bold text-xl mt-1">40% OFF</h3>
+              <p className="text-sm opacity-90">Smartphones</p>
+            </div>
+            <div className="text-6xl">📱</div>
+          </div>
+          <div className="flex-1 rounded-2xl bg-gradient-to-br from-secondary to-blue-900 p-6 text-white flex items-center justify-between cursor-pointer hover:shadow-xl transition">
+            <div>
+              <div className="text-xs font-medium opacity-80">NEW ARRIVAL</div>
+              <h3 className="font-heading font-bold text-xl mt-1">AirPods Pro</h3>
+              <p className="text-sm opacity-90">৳28,000</p>
+            </div>
+            <div className="text-6xl">🎧</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const CategoriesGrid = () => {
+  const { setSelectedCategory, setPage } = useContext(AppContext);
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-10">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading font-bold text-2xl text-secondary">Shop by Category</h2>
+        <button onClick={() => setPage('products')} className="text-primary text-sm font-medium">View All →</button>
+      </div>
+      <div className="grid grid-cols-5 md:grid-cols-10 gap-3">
+        {CATEGORIES.map(cat => (
+          <button key={cat.id} onClick={() => { setSelectedCategory(cat.id); setPage('products'); }}
+            className={`${cat.color} rounded-xl p-3 md:p-4 hover:shadow-lg hover:-translate-y-1 transition text-center`}>
+            <div className="text-3xl md:text-4xl mb-1">{cat.icon}</div>
+            <div className="text-xs font-medium text-secondary leading-tight">{cat.name}</div>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const ProductCard = ({ product }) => {
+  const { addToCart, toggleWishlist, isInWishlist, setShowProduct, setPage } = useContext(AppContext);
+  const discount = calcDiscount(product.price, product.comparePrice);
+  const wishlisted = isInWishlist(product.id);
+
+  return (
+    <div className="group bg-white rounded-xl overflow-hidden hover:shadow-xl transition-shadow">
+      <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden relative cursor-pointer" onClick={() => setShowProduct(product)}>
+        <div className="absolute inset-0 flex items-center justify-center text-7xl transition-transform group-hover:scale-110">
+          {CAT_ICONS[product.category] || '📦'}
+        </div>
+        {product.isNew && <span className="absolute top-2 left-2 bg-success text-white text-xs font-bold px-2 py-1 rounded">NEW</span>}
+        {product.isHot && <span className="absolute top-2 left-2 bg-accent text-white text-xs font-bold px-2 py-1 rounded">HOT</span>}
+        {discount > 0 && <span className="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">-{discount}%</span>}
+        <button onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }}
+          className={`absolute bottom-2 right-2 w-9 h-9 rounded-full flex items-center justify-center transition ${wishlisted ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-primary hover:text-white'}`}>
+          ❤
+        </button>
+        <button onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+          className="absolute inset-x-4 bottom-3 btn-primary text-white py-2 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition translate-y-2 group-hover:translate-y-0">
+          Add to Cart
+        </button>
+      </div>
+      <div className="p-3">
+        <div className="text-xs text-gray-500 mb-1 capitalize">{product.brand}</div>
+        <h3 className="font-medium text-secondary line-clamp-2 mb-1 cursor-pointer hover:text-primary text-sm min-h-[2.5rem]" onClick={() => setShowProduct(product)}>{product.name}</h3>
+        <RatingStars rating={product.rating} />
+        <div className="flex items-baseline gap-2 mt-1">
+          <span className="font-bold text-primary text-base">{formatPrice(product.price)}</span>
+          <span className="text-xs text-gray-400 line-through">{formatPrice(product.comparePrice)}</span>
+        </div>
+        <div className="text-xs text-gray-500 mt-1">{product.reviewCount} reviews • {product.soldCount} sold</div>
+      </div>
+    </div>
+  );
+};
+
+const FlashDeals = () => {
+  const [timeLeft, setTimeLeft] = useState({ h: 23, m: 45, s: 30 });
+  const flashProducts = PRODUCTS.filter(p => p.isHot);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setTimeLeft(prev => {
+        let { h, m, s } = prev;
+        s--; if (s < 0) { s = 59; m--; }
+        if (m < 0) { m = 59; h--; }
+        if (h < 0) { h = 23; m = 59; s = 59; }
+        return { h, m, s };
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-10">
+      <div className="bg-gradient-to-r from-primary to-primaryDark rounded-2xl p-6 text-white">
+        <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div className="flex items-center gap-3">
+            <div className="text-4xl">⚡</div>
+            <div>
+              <h2 className="font-heading font-bold text-2xl">Flash Deals</h2>
+              <p className="text-sm opacity-90">Hurry! Deals end in:</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {[['Hours', timeLeft.h], ['Min', timeLeft.m], ['Sec', timeLeft.s]].map(([l, v]) => (
+              <div key={l} className="bg-white text-primary rounded-lg px-3 py-2 min-w-[60px] text-center">
+                <div className="font-bold text-xl font-heading">{String(v).padStart(2, '0')}</div>
+                <div className="text-[10px] text-secondary">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          {flashProducts.map(p => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const FeaturedProducts = () => {
+  const featured = PRODUCTS.filter(p => p.isFeatured);
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-12">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="font-heading font-bold text-2xl text-secondary">Featured Products</h2>
+          <p className="text-sm text-gray-500">Handpicked for you</p>
+        </div>
+        <a href="#" className="text-primary text-sm font-medium">See All →</a>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {featured.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    </section>
+  );
+};
+
+const MidBanners = () => (
+  <section className="max-w-7xl mx-auto px-4 mt-12">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {[
+        { title: 'Laptops & Notebooks', sub: 'Starting ৳58,000', icon: '💻', color: 'from-blue-500 to-blue-700' },
+        { title: 'Smart Watches', sub: 'Up to 30% OFF', icon: '⌚', color: 'from-purple-500 to-purple-700' },
+        { title: 'Home Appliances', sub: 'Free Delivery', icon: '🏠', color: 'from-green-500 to-green-700' },
+      ].map((b, i) => (
+        <div key={i} className={`bg-gradient-to-r ${b.color} rounded-xl p-6 text-white cursor-pointer hover:shadow-xl transition flex items-center justify-between`}>
+          <div>
+            <div className="text-xs opacity-80">{b.sub}</div>
+            <div className="font-heading font-bold text-xl mt-1">{b.title}</div>
+            <button className="mt-3 bg-white/20 backdrop-blur px-4 py-1.5 rounded-full text-sm font-medium">Shop Now</button>
+          </div>
+          <div className="text-5xl">{b.icon}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+const NewArrivals = () => {
+  const newProducts = PRODUCTS.filter(p => p.isNew || p.id > 14).slice(0, 8);
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-12">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading font-bold text-2xl text-secondary">🆕 New Arrivals</h2>
+        <a href="#" className="text-primary text-sm font-medium">View All →</a>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {newProducts.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    </section>
+  );
+};
+
+const BrandsShowcase = () => (
+  <section className="max-w-7xl mx-auto px-4 mt-12">
+    <h2 className="font-heading font-bold text-2xl text-secondary mb-6">Shop by Brand</h2>
+    <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
+      {BRANDS.map(b => (
+        <div key={b.id} className="bg-white rounded-xl p-4 hover:shadow-lg transition cursor-pointer text-center border border-gray-100">
+          <div className="font-heading font-bold text-base" style={{ color: b.color === '#000000' ? '#1D3557' : b.color }}>{b.name}</div>
+          <div className="text-xs text-gray-500 mt-1">{PRODUCTS.filter(p => p.brand === b.id).length} items</div>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+const BestSellers = () => {
+  const best = [...PRODUCTS].sort((a, b) => b.soldCount - a.soldCount).slice(0, 8);
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-12">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading font-bold text-2xl text-secondary">🏆 Best Sellers</h2>
+        <a href="#" className="text-primary text-sm font-medium">View All →</a>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {best.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    </section>
+  );
+};
+
+const TopMerchants = () => {
+  const merchants = [
+    { name: 'TechBD Store', rating: 4.8, products: 156, sales: '12.5K' },
+    { name: 'Gadget World', rating: 4.7, products: 89, sales: '8.2K' },
+    { name: 'SmartShop BD', rating: 4.6, products: 234, sales: '15.1K' },
+    { name: 'Mobile Palace', rating: 4.9, products: 67, sales: '9.8K' },
+    { name: 'Audio Hub', rating: 4.5, products: 45, sales: '5.4K' },
+  ];
+  return (
+    <section className="max-w-7xl mx-auto px-4 mt-12">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading font-bold text-2xl text-secondary">⭐ Top Merchants</h2>
+        <a href="#" className="text-primary text-sm font-medium">All Stores →</a>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {merchants.map((m, i) => (
+          <div key={i} className="bg-white rounded-xl p-4 hover:shadow-lg transition cursor-pointer border border-gray-100">
+            <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center text-white font-heading font-bold text-xl">
+              {m.name[0]}
+            </div>
+            <div className="text-center mt-3">
+              <div className="font-medium text-secondary text-sm flex items-center justify-center gap-1">{m.name} <span className="text-success">✓</span></div>
+              <div className="flex items-center justify-center gap-1 mt-1"><RatingStars rating={m.rating} /><span className="text-xs text-gray-500">{m.rating}</span></div>
+              <div className="text-xs text-gray-500 mt-1">{m.products} items • {m.sales} sales</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+// ============ FOOTER ============
+const Footer = () => (
+  <footer className="bg-secondary text-white mt-16 pt-12 pb-6">
+    <div className="max-w-7xl mx-auto px-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
+        <div className="col-span-2">
+          <div className="flex items-center gap-2 mb-4">
+            <Logo />
+            <span className="font-heading font-bold text-2xl">Shop<span className="text-primary">Z</span></span>
+          </div>
+          <p className="text-sm opacity-80 mb-4">Bangladesh's largest online marketplace. Shop the latest electronics with best prices.</p>
+          <div className="space-y-2 text-sm">
+            <div>📞 16XXX-XXXXX</div>
+            <div>✉️ support@shopz.bd</div>
+            <div>📍 Dhaka, Bangladesh</div>
+          </div>
+        </div>
+        <div>
+          <h4 className="font-heading font-bold mb-4">Quick Links</h4>
+          <ul className="space-y-2 text-sm opacity-80">
+            <li><a href="#" className="hover:text-primary">About Us</a></li>
+            <li><a href="#" className="hover:text-primary">Contact</a></li>
+            <li><a href="#" className="hover:text-primary">FAQ</a></li>
+            <li><a href="#" className="hover:text-primary">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-heading font-bold mb-4">Customer Service</h4>
+          <ul className="space-y-2 text-sm opacity-80">
+            <li><a href="#" className="hover:text-primary">Track Order</a></li>
+            <li><a href="#" className="hover:text-primary">Return Policy</a></li>
+            <li><a href="#" className="hover:text-primary">Shipping Info</a></li>
+            <li><a href="#" className="hover:text-primary">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-heading font-bold mb-4">Newsletter</h4>
+          <p className="text-sm opacity-80 mb-3">Subscribe for deals</p>
+          <div className="flex">
+            <input type="email" placeholder="Your email" className="flex-1 px-3 py-2 rounded-l-lg text-gray-900 text-sm" />
+            <button className="btn-primary px-4 rounded-r-lg text-sm font-medium">Join</button>
+          </div>
+          <div className="mt-4 flex gap-2">
+            {['f', 'i', 'y', 'x'].map(s => (
+              <a key={s} href="#" className="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-primary transition">{s}</a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/20 pt-6 mb-6">
+        <h4 className="font-heading font-bold mb-3 text-sm">Payment Methods</h4>
+        <div className="flex flex-wrap gap-3">
+          {['bKash', 'Nagad', 'Visa', 'Mastercard', 'COD', 'Bank'].map(p => (
+            <div key={p} className="bg-white/10 px-4 py-2 rounded-lg text-xs font-medium">{p}</div>
+          ))}
+        </div>
+      </div>
+
+      <div className="border-t border-white/20 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-sm opacity-70">
+        <div>© 2026 ShopZ. All rights reserved.</div>
+        <div className="flex gap-4">
+          <a href="#" className="hover:text-primary">Terms</a>
+          <a href="#" className="hover:text-primary">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+// ============ BOTTOM NAV ============
+const BottomNav = () => {
+  const { page, setPage, cartCount, wishlist } = useContext(AppContext);
+  const items = [
+    { id: 'home', label: 'Home', icon: '🏠' },
+    { id: 'products', label: 'Shop', icon: '🛍️' },
+    { id: 'cart', label: 'Cart', icon: '🛒', badge: cartCount },
+    { id: 'wishlist', label: 'Wishlist', icon: '❤️', badge: wishlist.length },
+    { id: 'profile', label: 'Account', icon: '👤' },
+  ];
+  return (
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t z-40 shadow-lg">
+      <div className="flex justify-around py-2">
+        {items.map(i => (
+          <button key={i.id} onClick={() => setPage(i.id)} className={`flex flex-col items-center gap-0.5 px-2 relative ${page === i.id ? 'text-primary' : 'text-gray-500'}`}>
+            <span className="text-xl">{i.icon}</span>
+            <span className="text-[10px] font-medium">{i.label}</span>
+            {i.badge > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-[9px] rounded-full w-4 h-4 flex items-center justify-center">{i.badge}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============ CART DRAWER ============
+const CartDrawer = () => {
+  const { showCart, setShowCart, cart, updateCartQty, removeFromCart, cartTotal, setPage } = useContext(AppContext);
+  if (!showCart) return null;
+  const shipping = cartTotal >= 1000 ? 0 : 60;
+  const total = cartTotal + shipping;
+
+  return (
+    <div className="fixed inset-0 z-50" onClick={() => setShowCart(false)}>
+      <div className="absolute inset-0 bg-black/50"></div>
+      <div className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white animate-slide flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-4 border-b">
+          <h3 className="font-heading font-bold text-lg">Cart ({cart.length})</h3>
+          <button onClick={() => setShowCart(false)} className="text-gray-500 hover:text-primary text-2xl">×</button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {cart.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-3">🛒</div>
+              <div className="text-gray-500 mb-4">Your cart is empty</div>
+              <button onClick={() => { setShowCart(false); setPage('products'); }} className="btn-primary text-white px-6 py-2 rounded-full text-sm">Shop Now</button>
+            </div>
+          ) : cart.map(item => (
+            <div key={item.id} className="flex gap-3 border-b pb-3">
+              <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center text-4xl flex-shrink-0">{CAT_ICONS[item.category]}</div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium line-clamp-1">{item.name}</div>
+                <div className="text-xs text-gray-500 capitalize">{item.brand}</div>
+                <div className="flex items-center justify-between mt-2">
+                  <div className="flex items-center gap-1 border rounded">
+                    <button onClick={() => updateCartQty(item.id, item.qty - 1)} className="px-2 py-0.5 hover:bg-gray-100">-</button>
+                    <span className="px-2 text-sm font-medium">{item.qty}</span>
+                    <button onClick={() => updateCartQty(item.id, item.qty + 1)} className="px-2 py-0.5 hover:bg-gray-100">+</button>
+                  </div>
+                  <span className="font-bold text-primary text-sm">{formatPrice(item.price * item.qty)}</span>
+                </div>
+              </div>
+              <button onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-primary text-xl">×</button>
+            </div>
+          ))}
+        </div>
+        {cart.length > 0 && (
+          <div className="border-t p-4 space-y-2 bg-gray-50">
+            <div className="flex justify-between text-sm"><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div>
+            <div className="flex justify-between text-sm"><span>Shipping</span><span>{shipping === 0 ? <span className="text-success">FREE</span> : formatPrice(shipping)}</span></div>
+            <div className="flex justify-between font-bold text-base pt-2 border-t"><span>Total</span><span className="text-primary">{formatPrice(total)}</span></div>
+            <button onClick={() => { setShowCart(false); setPage('cart'); }} className="w-full btn-secondary text-white py-3 rounded-lg font-medium">View Cart</button>
+            <button onClick={() => { setShowCart(false); setPage('checkout'); }} className="w-full btn-primary text-white py-3 rounded-lg font-medium">Checkout →</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============ PRODUCT MODAL ============
+const ProductModal = () => {
+  const { showProduct, setShowProduct, addToCart, toggleWishlist, isInWishlist } = useContext(AppContext);
+  const [qty, setQty] = useState(1);
+  const [activeTab, setActiveTab] = useState('desc');
+
+  useEffect(() => { setQty(1); setActiveTab('desc'); }, [showProduct]);
+
+  if (!showProduct) return null;
+  const p = showProduct;
+  const discount = calcDiscount(p.price, p.comparePrice);
+  const wishlisted = isInWishlist(p.id);
+  const similar = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto" onClick={() => setShowProduct(null)}>
+      <div className="absolute inset-0 bg-black/60"></div>
+      <div className="relative max-w-5xl mx-auto my-8 bg-white rounded-2xl overflow-hidden animate-fade" onClick={(e) => e.stopPropagation()}>
+        <button onClick={() => setShowProduct(null)} className="absolute top-4 right-4 z-10 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition shadow">✕</button>
+        <div className="grid md:grid-cols-2 gap-6 p-6">
+          <div>
+            <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl flex items-center justify-center text-[12rem]">{CAT_ICONS[p.category]}</div>
+            <div className="flex gap-2 mt-3">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex-1 aspect-square bg-gray-100 rounded-lg cursor-pointer hover:ring-2 ring-primary"></div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-xs text-gray-500 uppercase mb-2 capitalize">{p.brand} • {p.category}</div>
+            <h2 className="font-heading font-bold text-2xl text-secondary mb-2">{p.name}</h2>
+            <div className="flex items-center gap-3 mb-4">
+              <RatingStars rating={p.rating} size="lg" />
+              <span className="text-sm text-gray-600">{p.rating} ({p.reviewCount})</span>
+              <span className="text-sm text-gray-500">• {p.soldCount} sold</span>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-4 mb-4">
+              <div className="flex items-baseline gap-3 flex-wrap">
+                <span className="text-3xl font-bold text-primary">{formatPrice(p.price)}</span>
+                <span className="text-lg text-gray-400 line-through">{formatPrice(p.comparePrice)}</span>
+                <span className="bg-primary text-white text-sm font-bold px-2 py-1 rounded">-{discount}%</span>
+              </div>
+              <div className="text-xs text-gray-500 mt-1">Inclusive of all taxes</div>
+            </div>
+
+            <div className="mb-4">
+              <div className="text-sm font-medium mb-2">Quantity</div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 border rounded-lg hover:bg-gray-100">-</button>
+                <span className="w-12 text-center font-medium">{qty}</span>
+                <button onClick={() => setQty(qty + 1)} className="w-9 h-9 border rounded-lg hover:bg-gray-100">+</button>
+              </div>
+            </div>
+
+            <div className="flex gap-2 mb-4">
+              <button onClick={() => { addToCart(p, qty); setShowProduct(null); }} className="flex-1 btn-primary text-white py-3 rounded-lg font-medium">🛒 Add to Cart</button>
+              <button className="btn-secondary text-white px-6 py-3 rounded-lg font-medium">Buy Now</button>
+            </div>
+
+            <button onClick={() => toggleWishlist(p)} className={`w-full border-2 py-2.5 rounded-lg font-medium text-sm ${wishlisted ? 'border-primary text-primary' : 'border-gray-200 text-secondary hover:border-primary'}`}>
+              {wishlisted ? '❤️ Wishlisted' : '🤍 Add to Wishlist'}
+            </button>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+              <div className="bg-gray-50 rounded-lg p-2">🚚 Free delivery ৳1000+</div>
+              <div className="bg-gray-50 rounded-lg p-2">↩️ 7-day returns</div>
+              <div className="bg-gray-50 rounded-lg p-2">✅ Genuine products</div>
+              <div className="bg-gray-50 rounded-lg p-2">🔒 Secure payment</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t">
+          <div className="flex border-b overflow-x-auto">
+            {[['desc', 'Description'], ['specs', 'Specifications'], ['reviews', `Reviews (${p.reviewCount})`]].map(([k, l]) => (
+              <button key={k} onClick={() => setActiveTab(k)} className={`px-6 py-3 font-medium text-sm whitespace-nowrap ${activeTab === k ? 'border-b-2 border-primary text-primary' : 'text-gray-500'}`}>{l}</button>
+            ))}
+          </div>
+          <div className="p-6">
+            {activeTab === 'desc' && (
+              <div className="text-gray-700">
+                <p className="mb-3">{p.name} - Experience premium quality at an affordable price. Designed for the modern consumer who values performance and style.</p>
+                <ul className="list-disc pl-5 space-y-1 text-sm">
+                  <li>Premium build quality with elegant design</li>
+                  <li>Official brand warranty included</li>
+                  <li>Fast shipping across Bangladesh</li>
+                  <li>24/7 customer support</li>
+                </ul>
+              </div>
+            )}
+            {activeTab === 'specs' && (
+              <div className="space-y-2">
+                {[['Brand', p.brand], ['Category', p.category], ['SKU', `SKU-${p.id}`], ['Stock', `${p.stock} units`], ['Rating', `${p.rating}/5`], ['Reviews', p.reviewCount]].map(([k, v]) => (
+                  <div key={k} className="flex border-b pb-2 text-sm">
+                    <div className="w-40 text-gray-500">{k}</div>
+                    <div className="font-medium capitalize">{v}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {activeTab === 'reviews' && (
+              <div>
+                <div className="flex items-center gap-4 mb-4 pb-4 border-b">
+                  <div className="text-center">
+                    <div className="text-4xl font-bold text-primary">{p.rating}</div>
+                    <RatingStars rating={p.rating} size="lg" />
+                    <div className="text-xs text-gray-500 mt-1">{p.reviewCount} reviews</div>
+                  </div>
+                  <div className="flex-1 space-y-1">
+                    {[5,4,3,2,1].map(n => (
+                      <div key={n} className="flex items-center gap-2 text-xs">
+                        <span className="w-6">{n}★</span>
+                        <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div className="h-full bg-warning rounded-full" style={{ width: n === Math.round(p.rating) ? '60%' : n === Math.round(p.rating) - 1 ? '25%' : '10%' }}></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {[{name: 'Rahim H.', rating: 5, text: 'Excellent product! Fast delivery and great quality.', date: '2 days ago'},
+                  {name: 'Fatima K.', rating: 4, text: 'Good value for money. Works as expected.', date: '1 week ago'},
+                  {name: 'Karim S.', rating: 5, text: 'Highly recommended!', date: '2 weeks ago'}
+                ].map((r, i) => (
+                  <div key={i} className="border-b pb-3 mb-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">{r.name[0]}</div>
+                        <div>
+                          <div className="text-sm font-medium">{r.name}</div>
+                          <div className="flex items-center gap-1"><RatingStars rating={r.rating} /><span className="text-xs text-gray-500">{r.date}</span></div>
+                        </div>
+                      </div>
+                      <span className="text-xs bg-success/10 text-success px-2 py-0.5 rounded">Verified</span>
+                    </div>
+                    <p className="text-sm text-gray-700">{r.text}</p>
+                  </div>
+                ))}
+                <button className="btn-primary text-white px-4 py-2 rounded-lg text-sm mt-2">Write a Review</button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {similar.length > 0 && (
+          <div className="border-t p-6">
+            <h3 className="font-heading font-bold text-lg mb-4">Similar Products</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {similar.map(s => <ProductCard key={s.id} product={s} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============ AUTH MODALS ============
+const AuthModals = () => {
+  const { showLogin, setShowLogin, showRegister, setShowRegister, login, register } = useContext(AppContext);
+  const [form, setForm] = useState({ email: '', password: '', name: '', phone: '', confirmPassword: '' });
+  const [error, setError] = useState('');
+
+  if (!showLogin && !showRegister) return null;
+
+  const handleLogin = () => {
+    if (!form.email || !form.password) { setError('Please fill all fields'); return; }
+    if (!login(form.email, form.password)) setError('Invalid credentials');
+  };
+
+  const handleRegister = () => {
+    if (!form.name || !form.email || !form.password) { setError('Please fill all fields'); return; }
+    if (form.password !== form.confirmPassword) { setError('Passwords do not match'); return; }
+    register(form);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => { setShowLogin(false); setShowRegister(false); setError(''); }}>
+      <div className="absolute inset-0 bg-black/60"></div>
+      <div className="relative bg-white rounded-2xl max-w-md w-full animate-bounceIn overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <button onClick={() => { setShowLogin(false); setShowRegister(false); setError(''); }} className="absolute top-4 right-4 text-gray-500 hover:text-primary text-2xl z-10">✕</button>
+        <div className="bg-gradient-to-r from-primary to-primaryDark p-6 text-white">
+          <h2 className="font-heading font-bold text-2xl">{showLogin ? 'Welcome Back!' : 'Create Account'}</h2>
+          <p className="text-sm opacity-90 mt-1">{showLogin ? 'Login to continue shopping' : 'Join ShopZ today'}</p>
+        </div>
+        <div className="p-6 space-y-3">
+          {error && <div className="bg-red-50 text-red-600 text-sm p-2 rounded">{error}</div>}
+          {showRegister && (
+            <input type="text" placeholder="Full Name" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})}
+              className="w-full border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+          )}
+          <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})}
+            className="w-full border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+          <input type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})}
+            className="w-full border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+          {showRegister && (
+            <input type="password" placeholder="Confirm Password" value={form.confirmPassword} onChange={(e) => setForm({...form, confirmPassword: e.target.value})}
+              className="w-full border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+          )}
+          {showLogin && (
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex items-center gap-1"><input type="checkbox" /> Remember me</label>
+              <a href="#" className="text-primary hover:underline">Forgot Password?</a>
+            </div>
+          )}
+          <button onClick={showLogin ? handleLogin : handleRegister} className="w-full btn-primary text-white py-3 rounded-lg font-medium">
+            {showLogin ? 'Login' : 'Sign Up'}
+          </button>
+          <div className="flex items-center gap-3 text-xs text-gray-400">
+            <div className="flex-1 h-px bg-gray-200"></div>
+            <span>OR</span>
+            <div className="flex-1 h-px bg-gray-200"></div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="border-2 border-gray-200 rounded-lg py-2.5 font-medium text-sm hover:bg-gray-50">🔵 Google</button>
+            <button className="border-2 border-gray-200 rounded-lg py-2.5 font-medium text-sm hover:bg-gray-50">📘 Facebook</button>
+          </div>
+          <div className="text-center text-sm pt-2">
+            {showLogin ? (
+              <>Don't have an account? <button onClick={() => { setShowLogin(false); setShowRegister(true); setError(''); }} className="text-primary font-medium">Sign Up</button></>
+            ) : (
+              <>Already have an account? <button onClick={() => { setShowRegister(false); setShowLogin(true); setError(''); }} className="text-primary font-medium">Login</button></>
+            )}
+          </div>
+          {showLogin && (
+            <div className="text-xs text-gray-500 text-center pt-2 border-t">
+              Try: <span className="font-mono">user@shopz.com</span> / any password (6+ chars)
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============ TOAST ============
+const Toast = () => {
+  const { toast } = useContext(AppContext);
+  if (!toast) return null;
+  return (
+    <div className="fixed top-20 right-4 z-[100] animate-fade">
+      <div className={`px-5 py-3 rounded-lg shadow-xl text-white font-medium ${toast.type === 'error' ? 'bg-red-500' : 'bg-success'}`}>
+        {toast.msg}
+      </div>
+    </div>
+  );
+};
+
+// ============ PAGES ============
+const HomePage = () => (
+  <>
+    <HeroSlider />
+    <CategoriesGrid />
+    <FlashDeals />
+    <FeaturedProducts />
+    <MidBanners />
+    <NewArrivals />
+    <BrandsShowcase />
+    <BestSellers />
+    <TopMerchants />
+  </>
+);
+
+const ProductsPage = () => {
+  const { selectedCategory, setSelectedCategory } = useContext(AppContext);
+  const [sortBy, setSortBy] = useState('newest');
+  const [priceRange, setPriceRange] = useState([0, 150000]);
+  const [brands, setBrands] = useState([]);
+  const [showFilters, setShowFilters] = useState(false);
+
+  let filtered = PRODUCTS.filter(p => {
+    if (selectedCategory && p.category !== selectedCategory) return false;
+    if (p.price < priceRange[0] || p.price > priceRange[1]) return false;
+    if (brands.length > 0 && !brands.includes(p.brand)) return false;
+    return true;
+  });
+
+  if (sortBy === 'priceLow') filtered.sort((a, b) => a.price - b.price);
+  else if (sortBy === 'priceHigh') filtered.sort((a, b) => b.price - a.price);
+  else if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+  else if (sortBy === 'popular') filtered.sort((a, b) => b.soldCount - a.soldCount);
+
+  const toggleBrand = (b) => setBrands(prev => prev.includes(b) ? prev.filter(x => x !== b) : [...prev, b]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="flex items-center gap-2 text-sm mb-4">
+        <button onClick={() => setSelectedCategory(null)} className="text-primary hover:underline">Home</button>
+        <span className="text-gray-400">/</span>
+        <span className="text-gray-600 capitalize">{selectedCategory || 'All Products'}</span>
+      </div>
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <h1 className="font-heading font-bold text-2xl capitalize">{selectedCategory || 'All Products'}</h1>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setShowFilters(!showFilters)} className="md:hidden btn-primary text-white px-4 py-2 rounded-lg text-sm">Filters</button>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-primary focus:outline-none">
+            <option value="newest">Newest First</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="rating">Best Rating</option>
+            <option value="popular">Most Popular</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="flex gap-6">
+        <aside className={`${showFilters ? 'fixed inset-0 z-40 bg-white p-4 overflow-y-auto w-80 block' : 'hidden'} md:block md:static md:w-64 flex-shrink-0`}>
+          <div className="md:hidden flex justify-between mb-4">
+            <h3 className="font-bold text-lg">Filters</h3>
+            <button onClick={() => setShowFilters(false)} className="text-2xl">✕</button>
+          </div>
+          <div className="bg-white rounded-xl p-4 space-y-6 sticky top-24">
+            <div>
+              <h4 className="font-bold text-sm mb-2">Categories</h4>
+              <div className="space-y-1">
+                <button onClick={() => setSelectedCategory(null)} className={`w-full text-left text-sm py-1.5 px-2 rounded ${!selectedCategory ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-gray-50'}`}>All Products</button>
+                {CATEGORIES.map(c => (
+                  <button key={c.id} onClick={() => setSelectedCategory(c.id)} className={`w-full text-left text-sm py-1.5 px-2 rounded ${selectedCategory === c.id ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-gray-50'}`}>
+                    {c.icon} {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 className="font-bold text-sm mb-2">Price Range</h4>
+              <div className="flex gap-2">
+                <input type="number" value={priceRange[0]} onChange={(e) => setPriceRange([+e.target.value, priceRange[1]])} className="w-full border rounded px-2 py-1 text-sm" placeholder="Min" />
+                <input type="number" value={priceRange[1]} onChange={(e) => setPriceRange([priceRange[0], +e.target.value])} className="w-full border rounded px-2 py-1 text-sm" placeholder="Max" />
+              </div>
+            </div>
+            <div>
+              <h4 className="font-bold text-sm mb-2">Brands</h4>
+              <div className="space-y-1">
+                {BRANDS.map(b => (
+                  <label key={b.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" checked={brands.includes(b.id)} onChange={() => toggleBrand(b.id)} />
+                    <span className="capitalize">{b.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <button onClick={() => { setSelectedCategory(null); setPriceRange([0, 150000]); setBrands([]); }} className="w-full text-sm text-primary border-2 border-primary rounded-lg py-2 font-medium hover:bg-primary hover:text-white">
+              Clear All Filters
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex-1">
+          <div className="text-sm text-gray-500 mb-4">{filtered.length} products found</div>
+          {filtered.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-xl">
+              <div className="text-6xl mb-3">🔍</div>
+              <div className="text-gray-500">No products found</div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filtered.map(p => <ProductCard key={p.id} product={p} />)}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CartPage = () => {
+  const { cart, updateCartQty, removeFromCart, cartTotal, setPage } = useContext(AppContext);
+  const [coupon, setCoupon] = useState('');
+  const [couponApplied, setCouponApplied] = useState(null);
+  const shipping = cartTotal >= 1000 ? 0 : 60;
+  const discount = couponApplied === 'SHOPZ10' ? cartTotal * 0.1 : 0;
+  const total = cartTotal + shipping - discount;
+
+  const applyCoupon = () => {
+    if (coupon.toUpperCase() === 'SHOPZ10') setCouponApplied('SHOPZ10');
+    else if (coupon.toUpperCase() === 'NEW50') setCouponApplied('NEW50');
+    else alert('Invalid coupon code');
+  };
+
+  if (cart.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-8xl mb-4">🛒</div>
+        <h2 className="font-heading font-bold text-2xl text-secondary mb-2">Your cart is empty</h2>
+        <p className="text-gray-500 mb-6">Browse our products and add items to your cart</p>
+        <button onClick={() => setPage('products')} className="btn-primary text-white px-8 py-3 rounded-full font-medium">Start Shopping</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-8 pb-24 md:pb-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">Shopping Cart ({cart.length} items)</h1>
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-3">
+          {cart.map(item => (
+            <div key={item.id} className="bg-white rounded-xl p-4 flex gap-4">
+              <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center text-5xl flex-shrink-0">{CAT_ICONS[item.category]}</div>
+              <div className="flex-1">
+                <div className="flex justify-between gap-4">
+                  <div>
+                    <h3 className="font-medium text-secondary">{item.name}</h3>
+                    <div className="text-xs text-gray-500 capitalize">Brand: {item.brand}</div>
+                    <div className="text-xs text-success mt-1">In Stock ({item.stock})</div>
+                  </div>
+                  <button onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-primary text-2xl">✕</button>
+                </div>
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex items-center gap-2 border rounded-lg">
+                    <button onClick={() => updateCartQty(item.id, item.qty - 1)} className="px-3 py-1.5 hover:bg-gray-100">-</button>
+                    <span className="px-2 font-medium">{item.qty}</span>
+                    <button onClick={() => updateCartQty(item.id, item.qty + 1)} className="px-3 py-1.5 hover:bg-gray-100">+</button>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-primary text-lg">{formatPrice(item.price * item.qty)}</div>
+                    <div className="text-xs text-gray-400">{formatPrice(item.price)} each</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-4">
+          <div className="bg-white rounded-xl p-5 space-y-3">
+            <h3 className="font-bold text-secondary">Apply Coupon</h3>
+            <div className="flex gap-2">
+              <input type="text" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Enter code" className="flex-1 border-2 border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+              <button onClick={applyCoupon} className="btn-secondary text-white px-4 py-2 rounded-lg text-sm font-medium">Apply</button>
+            </div>
+            <div className="text-xs text-gray-500">Try: SHOPZ10, NEW50</div>
+            {couponApplied && <div className="text-sm text-success">✓ Coupon {couponApplied} applied!</div>}
+          </div>
+
+          <div className="bg-white rounded-xl p-5 space-y-3 sticky top-24">
+            <h3 className="font-bold text-secondary">Order Summary</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div>
+              <div className="flex justify-between"><span>Discount</span><span className="text-success">-{formatPrice(discount)}</span></div>
+              <div className="flex justify-between"><span>Shipping</span><span>{shipping === 0 ? <span className="text-success">FREE</span> : formatPrice(shipping)}</span></div>
+              <div className="border-t pt-3 flex justify-between font-bold text-base"><span>Total</span><span className="text-primary">{formatPrice(total)}</span></div>
+            </div>
+            <button onClick={() => setPage('checkout')} className="w-full btn-primary text-white py-3 rounded-lg font-medium">Proceed to Checkout →</button>
+            <button onClick={() => setPage('products')} className="w-full text-center text-sm text-secondary hover:underline">Continue Shopping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CheckoutPage = () => {
+  const { cart, cartTotal, setPage, showToast } = useContext(AppContext);
+  const [step, setStep] = useState(1);
+  const [payment, setPayment] = useState('cod');
+  const [address, setAddress] = useState({ name: '', phone: '', street: '', city: 'Dhaka', district: 'Dhaka', postal: '1000' });
+  const [delivery, setDelivery] = useState('standard');
+  const shippingCost = delivery === 'express' ? 120 : delivery === 'free' ? 0 : 60;
+  const total = cartTotal + shippingCost;
+
+  if (cart.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-8xl mb-4">🛒</div>
+        <p className="text-gray-500 mb-4">Add items to cart before checkout</p>
+        <button onClick={() => setPage('products')} className="btn-primary text-white px-6 py-2 rounded-full">Shop Now</button>
+      </div>
+    );
+  }
+
+  const placeOrder = () => {
+    const orderNum = 'SZ' + Date.now().toString().slice(-8);
+    showToast(`Order ${orderNum} placed!`);
+    setPage('ordersuccess');
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 pb-24 md:pb-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">Checkout</h1>
+      <div className="flex items-center gap-2 mb-8">
+        {[['Delivery', 1], ['Payment', 2], ['Review', 3]].map(([l, n]) => (
+          <div key={n} className="flex items-center gap-2">
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold ${step >= n ? 'bg-primary text-white' : 'bg-gray-200 text-gray-500'}`}>{n}</div>
+            <div className={`text-sm font-medium ${step >= n ? 'text-primary' : 'text-gray-400'}`}>{l}</div>
+            {n < 3 && <div className={`w-8 h-0.5 ${step > n ? 'bg-primary' : 'bg-gray-200'}`}></div>}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          {step === 1 && (
+            <div className="bg-white rounded-xl p-6 space-y-4 animate-fade">
+              <h3 className="font-bold text-lg">Delivery Information</h3>
+              <div className="grid md:grid-cols-2 gap-3">
+                <input type="text" placeholder="Full Name *" value={address.name} onChange={(e) => setAddress({...address, name: e.target.value})} className="border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+                <input type="tel" placeholder="Phone *" value={address.phone} onChange={(e) => setAddress({...address, phone: e.target.value})} className="border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" />
+                <input type="text" placeholder="Street Address *" className="md:col-span-2 border-2 border-gray-200 rounded-lg px-4 py-2.5 focus:border-primary focus:outline-none" value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} />
+                <select className="border-2 border-gray-200 rounded-lg px-4 py-2.5" value={address.district} onChange={(e) => setAddress({...address, district: e.target.value})}>
+                  {['Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna', 'Barisal', 'Rangpur'].map(d => <option key={d}>{d}</option>)}
+                </select>
+                <input type="text" placeholder="Postal Code" className="border-2 border-gray-200 rounded-lg px-4 py-2.5" value={address.postal} onChange={(e) => setAddress({...address, postal: e.target.value})} />
+              </div>
+              <div>
+                <h4 className="font-medium mb-2">Delivery Type</h4>
+                <div className="grid grid-cols-3 gap-2">
+                  {[['standard', 'Standard', '৳60', '2-3 days'], ['express', 'Express', '৳120', '24 hours'], ['free', 'Free', '0', '৳1000+ orders']].map(([k, l, p, d]) => (
+                    <button key={k} onClick={() => setDelivery(k)} className={`border-2 rounded-lg p-3 text-left ${delivery === k ? 'border-primary bg-primary/5' : 'border-gray-200'}`}>
+                      <div className="font-medium text-sm">{l}</div>
+                      <div className="text-primary font-bold">{p}</div>
+                      <div className="text-xs text-gray-500">{d}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button onClick={() => setStep(2)} className="btn-primary text-white px-6 py-2.5 rounded-lg font-medium">Continue →</button>
+            </div>
+          )}
+          {step === 2 && (
+            <div className="bg-white rounded-xl p-6 space-y-4 animate-fade">
+              <h3 className="font-bold text-lg">Payment Method</h3>
+              <div className="space-y-2">
+                {[['cod', '💵', 'Cash on Delivery', 'Pay when received'], ['bkash', '💰', 'bKash', 'Mobile banking'], ['nagad', '💰', 'Nagad', 'Mobile banking'], ['card', '💳', 'Credit/Debit Card', 'Visa, Mastercard'], ['bank', '🏦', 'Bank Transfer', 'Direct transfer']].map(([k, ic, l, d]) => (
+                  <label key={k} className={`flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer ${payment === k ? 'border-primary bg-primary/5' : 'border-gray-200'}`}>
+                    <input type="radio" name="pay" checked={payment === k} onChange={() => setPayment(k)} />
+                    <div className="text-2xl">{ic}</div>
+                    <div className="flex-1"><div className="font-medium">{l}</div><div className="text-xs text-gray-500">{d}</div></div>
+                  </label>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setStep(1)} className="border-2 border-gray-200 px-6 py-2.5 rounded-lg font-medium">← Back</button>
+                <button onClick={() => setStep(3)} className="btn-primary text-white px-6 py-2.5 rounded-lg font-medium">Review Order →</button>
+              </div>
+            </div>
+          )}
+          {step === 3 && (
+            <div className="bg-white rounded-xl p-6 space-y-4 animate-fade">
+              <h3 className="font-bold text-lg">Review Your Order</h3>
+              <div className="border rounded-lg p-4">
+                <div className="text-sm text-gray-500">Delivery to:</div>
+                <div className="font-medium">{address.name || 'Your Name'}</div>
+                <div className="text-sm">{address.street || 'Your address'}, {address.district} - {address.postal}</div>
+                <div className="text-sm">📞 {address.phone || 'Your phone'}</div>
+              </div>
+              <div className="border rounded-lg p-4">
+                <div className="text-sm text-gray-500">Payment:</div>
+                <div className="font-medium capitalize">{payment === 'cod' ? 'Cash on Delivery' : payment}</div>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setStep(2)} className="border-2 border-gray-200 px-6 py-2.5 rounded-lg font-medium">← Back</button>
+                <button onClick={placeOrder} className="flex-1 btn-primary text-white py-3 rounded-lg font-bold">Place Order ({formatPrice(total)})</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-xl p-5 space-y-3 h-fit sticky top-24">
+          <h3 className="font-bold">Order Summary ({cart.length})</h3>
+          {cart.map(i => (
+            <div key={i.id} className="flex gap-2 text-sm border-b pb-2">
+              <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center text-xl">{CAT_ICONS[i.category]}</div>
+              <div className="flex-1"><div className="line-clamp-1">{i.name}</div><div className="text-xs text-gray-500">x{i.qty}</div></div>
+              <div className="font-medium">{formatPrice(i.price * i.qty)}</div>
+            </div>
+          ))}
+          <div className="space-y-1 text-sm pt-2">
+            <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div>
+            <div className="flex justify-between"><span>Shipping</span><span>{shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}</span></div>
+            <div className="flex justify-between font-bold text-base pt-2 border-t"><span>Total</span><span className="text-primary">{formatPrice(total)}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const OrderSuccessPage = () => {
+  const { setPage } = useContext(AppContext);
+  const orderNum = 'SZ' + Date.now().toString().slice(-8);
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+      <div className="w-20 h-20 mx-auto bg-success rounded-full flex items-center justify-center text-4xl text-white mb-4 animate-bounceIn">✓</div>
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-2">Order Placed Successfully!</h1>
+      <p className="text-gray-600 mb-2">Thank you for shopping with ShopZ</p>
+      <div className="bg-white rounded-xl p-6 my-6 text-left">
+        <div className="flex justify-between py-2 border-b"><span>Order Number</span><span className="font-bold text-primary">{orderNum}</span></div>
+        <div className="flex justify-between py-2 border-b"><span>Estimated Delivery</span><span>3-5 business days</span></div>
+        <div className="flex justify-between py-2"><span>Payment</span><span>Cash on Delivery</span></div>
+      </div>
+      <div className="flex gap-3 justify-center flex-wrap">
+        <button onClick={() => setPage('orders')} className="btn-primary text-white px-6 py-3 rounded-full font-medium">Track Order</button>
+        <button onClick={() => setPage('home')} className="border-2 border-secondary text-secondary px-6 py-3 rounded-full font-medium">Continue Shopping</button>
+      </div>
+    </div>
+  );
+};
+
+const OrdersPage = () => {
+  const { setPage } = useContext(AppContext);
+  const [tab, setTab] = useState('all');
+  const demoOrders = [
+    { id: 'SZ12345678', date: '2026-06-01', items: ['Samsung Galaxy A54'], total: 38500, status: 'shipped', payment: 'cod' },
+    { id: 'SZ12345677', date: '2026-05-28', items: ['JBL Tune 760NC'], total: 8500, status: 'delivered', payment: 'bkash' },
+    { id: 'SZ12345676', date: '2026-05-25', items: ['HP Pavilion 15', 'USB-C Charger'], total: 65950, status: 'processing', payment: 'card' },
+    { id: 'SZ12345675', date: '2026-05-20', items: ['Xiaomi Mi Band 8'], total: 3500, status: 'pending', payment: 'nagad' },
+  ];
+  const statusColors = { pending: 'bg-warning/20 text-warning', processing: 'bg-blue-100 text-blue-600', shipped: 'bg-purple-100 text-purple-600', delivered: 'bg-success/20 text-success' };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">My Orders</h1>
+      <div className="flex gap-2 mb-6 overflow-x-auto hide-scrollbar">
+        {['all', 'pending', 'processing', 'shipped', 'delivered'].map(t => (
+          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap ${tab === t ? 'bg-primary text-white' : 'bg-white text-secondary hover:bg-gray-100'}`}>{t[0].toUpperCase() + t.slice(1)}</button>
+        ))}
+      </div>
+      <div className="space-y-3">
+        {demoOrders.filter(o => tab === 'all' || o.status === tab).map(o => (
+          <div key={o.id} className="bg-white rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+              <div><div className="text-sm text-gray-500">Order #{o.id}</div><div className="text-xs text-gray-400">{o.date}</div></div>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold capitalize ${statusColors[o.status]}`}>{o.status}</span>
+            </div>
+            <div className="flex items-center gap-3 py-3 border-y">
+              <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center text-2xl">📦</div>
+              <div className="flex-1"><div className="text-sm font-medium">{o.items.join(', ')}</div><div className="text-xs text-gray-500 capitalize">Payment: {o.payment}</div></div>
+              <div className="font-bold text-primary">{formatPrice(o.total)}</div>
+            </div>
+            <div className="flex gap-2 mt-3">
+              <button className="btn-primary text-white px-4 py-2 rounded-lg text-sm font-medium">Track Order</button>
+              {o.status === 'delivered' && <button className="border-2 border-secondary text-secondary px-4 py-2 rounded-lg text-sm font-medium">Write Review</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const WishlistPage = () => {
+  const { wishlist, toggleWishlist, addToCart, setPage } = useContext(AppContext);
+  if (wishlist.length === 0) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-8xl mb-4">💔</div>
+        <h2 className="font-heading font-bold text-2xl text-secondary mb-2">Your wishlist is empty</h2>
+        <p className="text-gray-500 mb-6">Save your favorite products here</p>
+        <button onClick={() => setPage('products')} className="btn-primary text-white px-8 py-3 rounded-full font-medium">Browse Products</button>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">My Wishlist ({wishlist.length})</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {wishlist.map(p => (
+          <div key={p.id} className="bg-white rounded-xl overflow-hidden">
+            <ProductCard product={p} />
+            <div className="p-3 pt-0">
+              <button onClick={() => { addToCart(p); toggleWishlist(p); }} className="w-full btn-primary text-white py-2 rounded-lg text-sm font-medium">Move to Cart</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const DealsPage = () => {
+  const dealProducts = PRODUCTS.filter(p => p.isHot || calcDiscount(p.price, p.comparePrice) >= 15);
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="bg-gradient-to-r from-primary to-primaryDark rounded-2xl p-8 text-white mb-8">
+        <h1 className="font-heading font-bold text-4xl mb-2">⚡ Flash Deals & Offers</h1>
+        <p className="opacity-90">Grab the hottest deals before they're gone!</p>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {dealProducts.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    </div>
+  );
+};
+
+const AdminPage = () => {
+  const { user, setPage } = useContext(AppContext);
+  if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-6xl mb-4">🔒</div>
+        <h2 className="font-heading font-bold text-2xl text-secondary mb-2">Admin Access Required</h2>
+        <p className="text-gray-500 mb-4">Please login as admin to access this page</p>
+        <button onClick={() => setPage('home')} className="btn-primary text-white px-6 py-2 rounded-full">Go Home</button>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">👑 Admin Dashboard</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        {[
+          { label: 'Total Revenue', value: '৳12.5M', icon: '💰', color: 'from-green-500 to-green-700' },
+          { label: 'Total Orders', value: '1,234', icon: '📦', color: 'from-blue-500 to-blue-700' },
+          { label: 'Total Users', value: '8,456', icon: '👥', color: 'from-purple-500 to-purple-700' },
+          { label: 'Total Products', value: PRODUCTS.length.toString(), icon: '🛍️', color: 'from-orange-500 to-orange-700' },
+        ].map((s, i) => (
+          <div key={i} className={`bg-gradient-to-br ${s.color} text-white rounded-xl p-5`}>
+            <div className="text-3xl mb-2">{s.icon}</div>
+            <div className="text-sm opacity-90">{s.label}</div>
+            <div className="text-2xl font-bold font-heading">{s.value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl p-5">
+          <h3 className="font-bold text-lg mb-4">Recent Orders</h3>
+          <div className="space-y-2">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded border-b">
+                <div><div className="font-medium text-sm">Order #SZ12345{i}</div><div className="text-xs text-gray-500">2 mins ago</div></div>
+                <span className="bg-warning/20 text-warning text-xs px-2 py-1 rounded">Pending</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-white rounded-xl p-5">
+          <h3 className="font-bold text-lg mb-4">Top Products</h3>
+          <div className="space-y-2">
+            {PRODUCTS.slice(0, 4).map(p => (
+              <div key={p.id} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded border-b">
+                <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-xl">{CAT_ICONS[p.category]}</div>
+                <div className="flex-1"><div className="font-medium text-sm line-clamp-1">{p.name}</div><div className="text-xs text-gray-500">{p.soldCount} sold</div></div>
+                <div className="font-bold text-primary text-sm">{formatPrice(p.price)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const MerchantPage = () => {
+  const { user, setPage } = useContext(AppContext);
+  if (!user || user.role !== 'merchant') {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-6xl mb-4">🔒</div>
+        <h2 className="font-heading font-bold text-2xl text-secondary mb-2">Merchant Access Required</h2>
+        <p className="text-gray-500 mb-4">Please login as merchant (merchant@shopz.com)</p>
+        <button onClick={() => setPage('home')} className="btn-primary text-white px-6 py-2 rounded-full">Go Home</button>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">🏪 Merchant Dashboard</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        {[
+          { label: 'My Sales', value: '৳2.5M', icon: '💰', color: 'from-green-500 to-green-700' },
+          { label: 'My Orders', value: '345', icon: '📦', color: 'from-blue-500 to-blue-700' },
+          { label: 'My Products', value: '23', icon: '🛍️', color: 'from-purple-500 to-purple-700' },
+          { label: 'Earnings', value: '৳235K', icon: '💵', color: 'from-orange-500 to-orange-700' },
+        ].map((s, i) => (
+          <div key={i} className={`bg-gradient-to-br ${s.color} text-white rounded-xl p-5`}>
+            <div className="text-3xl mb-2">{s.icon}</div>
+            <div className="text-sm opacity-90">{s.label}</div>
+            <div className="text-2xl font-bold font-heading">{s.value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="bg-white rounded-xl p-5">
+        <h3 className="font-bold text-lg mb-4">My Products</h3>
+        <div className="grid md:grid-cols-4 gap-4">
+          {PRODUCTS.slice(0, 4).map(p => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ProfilePage = () => {
+  const { user, setPage, logout } = useContext(AppContext);
+  if (!user) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div className="text-6xl mb-4">👤</div>
+        <h2 className="font-heading font-bold text-2xl text-secondary mb-2">Please Login</h2>
+        <p className="text-gray-500 mb-4">Login to view your profile</p>
+        <button onClick={() => setPage('home')} className="btn-primary text-white px-6 py-2 rounded-full">Go Home</button>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <h1 className="font-heading font-bold text-3xl text-secondary mb-6">My Profile</h1>
+      <div className="bg-white rounded-xl p-6 mb-4 flex items-center gap-4">
+        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primaryDark text-white flex items-center justify-center text-3xl font-bold">{user.name[0].toUpperCase()}</div>
+        <div>
+          <h2 className="font-heading font-bold text-xl">{user.name}</h2>
+          <div className="text-gray-500 text-sm">{user.email}</div>
+          <div className="text-primary text-sm capitalize mt-1 bg-primary/10 inline-block px-2 py-0.5 rounded">{user.role.replace('_',' ')}</div>
+        </div>
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        {[
+          { icon: '📦', label: 'My Orders', page: 'orders' },
+          { icon: '❤️', label: 'My Wishlist', page: 'wishlist' },
+          { icon: '🏪', label: 'Sell on ShopZ', page: 'merchant' },
+          { icon: '🔔', label: 'Notifications', page: 'home' },
+        ].map((m, i) => (
+          <button key={i} onClick={() => setPage(m.page)} className="bg-white rounded-xl p-4 flex items-center gap-3 hover:shadow-lg transition text-left">
+            <div className="text-3xl">{m.icon}</div>
+            <div className="flex-1 font-medium">{m.label}</div>
+            <div className="text-gray-400">→</div>
+          </button>
+        ))}
+      </div>
+      <button onClick={logout} className="w-full mt-6 border-2 border-primary text-primary py-3 rounded-lg font-medium hover:bg-primary hover:text-white">Logout</button>
+    </div>
+  );
+};
+
+// ============ MAIN APP ============
+const App = () => {
+  const { page } = useContext(AppContext);
+
+  let content;
+  switch(page) {
+    case 'products': case 'category': content = <ProductsPage />; break;
+    case 'cart': content = <CartPage />; break;
+    case 'checkout': content = <CheckoutPage />; break;
+    case 'ordersuccess': content = <OrderSuccessPage />; break;
+    case 'orders': content = <OrdersPage />; break;
+    case 'wishlist': content = <WishlistPage />; break;
+    case 'deals': content = <DealsPage />; break;
+    case 'admin': content = <AdminPage />; break;
+    case 'merchant': content = <MerchantPage />; break;
+    case 'profile': case 'account': content = <ProfilePage />; break;
+    default: content = <HomePage />;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <TopBar />
+      <Header />
+      <main className="flex-1 pb-20 md:pb-0">{content}</main>
+      {page !== 'checkout' && page !== 'cart' && <Footer />}
+      <BottomNav />
+      <CartDrawer />
+      <ProductModal />
+      <AuthModals />
+      <Toast />
+    </div>
+  );
+};
+
+ReactDOM.render(<AppProvider><App /></AppProvider>, document.getElementById('root'));
+</script>
+</body>
+
+
+</html>
+
